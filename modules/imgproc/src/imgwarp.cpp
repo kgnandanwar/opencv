@@ -751,6 +751,10 @@ static void remapBilinear( const Mat& _src, Mat& _dst, const Mat& _xy,
                                 D[k] = castOp(t0);
                             }
                         }
+                        else if (sx < 0 || sx > ssize.width - 1 || sy < 0 || sy > ssize.height - 1)
+                        {
+                            continue;
+                        }
                     }
                     continue;
                 }

@@ -1792,6 +1792,42 @@ TEST(Imgproc_Remap, issue_23562)
     }
 }
 
+TEST(Imgproc_Remap, issue_29412)
+{
+    Mat src(3, 4, CV_8UC1, Scalar(10));
+    Mat dst = Mat::zeros(7, 8, CV_8UC1);
+    Mat mapx(7, 8, CV_32FC1);
+    Mat mapy(7, 8, CV_32FC1);
+
+    for (int y = 0; y < mapx.rows; ++y)
+    {
+        float* mx = mapx.ptr<float>(y);
+        float* my = mapy.ptr<float>(y);
+        for (int x = 0; x < mapx.cols; ++x)
+        {
+            mx[x] = x - 1.5f;
+            my[x] = y - 1.5f;
+        }
+    }
+
+    remap(src, dst, mapx, mapy, INTER_LINEAR, BORDER_TRANSPARENT);
+
+    for (int y = 0; y < dst.rows; ++y)
+    {
+        for (int x = 0; x < dst.cols; ++x)
+        {
+            if (x < 2 || x >= dst.cols - 2 || y < 2 || y >= dst.rows - 2)
+            {
+                EXPECT_EQ(0, dst.at<uchar>(y, x));
+            }
+            else
+            {
+                EXPECT_EQ(10, dst.at<uchar>(y, x));
+            }
+        }
+    }
+}
+
 TEST(Imgproc_getPerspectiveTransform, issue_26916)
 {
     double src_data[] = {320, 512, 960, 512, 0, 1024, 1280, 1024};
