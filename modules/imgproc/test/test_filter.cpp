@@ -2277,6 +2277,16 @@ TEST(Imgproc_MedianBlur, regression_28385)
     ASSERT_EQ(out.size(), Size(100, 50000));
 }
 
+TEST(Imgproc_MedianBlur, regression_26407)
+{
+    Mat src(16, 16, CV_8UC1, Scalar(17));
+    src.at<uchar>(8, 8) = 255;
+    Mat dst, expected(src.size(), src.type(), Scalar(17));
+
+    ASSERT_NO_THROW(medianBlur(src, dst, 257));
+    ASSERT_EQ(0.0, cvtest::norm(dst, expected, NORM_INF));
+}
+
 TEST(Imgproc_Sobel, s16_regression_13506)
 {
     Mat src = (Mat_<short>(8, 16) << 127, 138, 130, 102, 118,  97,  76,  84, 124,  90, 146,  63, 130,  87, 212,  85,

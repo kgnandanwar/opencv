@@ -897,7 +897,11 @@ void medianBlur(const Mat& src0, /*const*/ Mat& dst, int ksize)
         CV_Assert( src.depth() == CV_8U && (cn == 1 || cn == 3 || cn == 4) );
 
         double img_size_mp = (double)(src0.total())/(1 << 20);
-        if( ksize <= 3 + (img_size_mp < 1 ? 12 : img_size_mp < 4 ? 6 : 2)*
+        // medianBlur_8u_O1 uses 16-bit histogram counters and overflows for
+        // very large kernels, so keep those on the alternative path.
+        if( ksize > 255 )
+            medianBlur_8u_Om( src, dst, ksize );
+        else if( ksize <= 3 + (img_size_mp < 1 ? 12 : img_size_mp < 4 ? 6 : 2)*
             ((CV_SIMD || CV_SIMD_SCALABLE) ? 1 : 3))
             medianBlur_8u_Om( src, dst, ksize );
         else
